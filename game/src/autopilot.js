@@ -9,6 +9,8 @@ import { releaseSack, stepSack } from './mailDrop.js';
 import { currentTarget, objectivesDone } from './missions.js';
 
 const SLOPE = Math.tan((3.2 * Math.PI) / 180);
+const FINAL = 2300; // metres from the threshold out to the fix where the pilot turns final
+const FUMES_LITRES = 12; // below this there is no fuel to fly round to the far end
 
 export function createAutopilot() {
   return { phase: 'enroute', direction: 0, extending: false, wantsDrop: false, wantsFlaps: null };
@@ -37,15 +39,17 @@ function trialDropError(flight, village) {
 function flyApproach(pilot, flight, field, controls) {
   const a = flight.aircraft;
   if (!pilot.direction) {
-    // Land into the wind.
     const w = flight.environment.wind;
-    pilot.direction = w[0] * field.dir[0] + w[2] * field.dir[2] <= 0 ? 1 : -1;
+    // Land into the wind; but on the last of the fuel take the nearer end straight in, whatever the
+    // wind is doing, because the far end is a circuit the tank cannot pay for.
+    if (a.airframe.fuel < FUMES_LITRES) pilot.direction = runwayCoords(field, a.position[0], a.position[2]).along > 0 ? -1 : 1;
+    else pilot.direction = w[0] * field.dir[0] + w[2] * field.dir[2] <= 0 ? 1 : -1;
     pilot.phase = 'toFix';
   }
   const d = pilot.direction;
   const { along, across } = runwayCoords(field, a.position[0], a.position[2]);
   const toAim = -(along * d) - (field.length / 2 - 130); // metres still to run to the aiming point
-  const fix = runwayPoint(field, -d * (field.length / 2 + 2300));
+  const fix = runwayPoint(field, -d * (field.length / 2 + FINAL));
   if (pilot.phase === 'toFix') {
     controls.roll = steer(a, fix[0], fix[2], flight.environment.wind);
     controls.pitch = holdAltitude(a, field.elevation + 150);
@@ -66,9 +70,11 @@ function flyApproach(pilot, flight, field, controls) {
     controls.pitch = holdAltitude(a, slopeAltitude, 160);
     controls.throttle = holdSpeed(a, 33);
   } else {
-    // Flare: close the throttle and let her settle at a gentle sink.
+    // Flare: close the throttle and let her settle at a gentle sink; if she is still high over the
+    // aiming point, come down faster first so that she does not float until the wing lets go.
     controls.throttle = -1;
-    controls.pitch = clamp((-0.6 - a.verticalSpeed) * 0.9, -0.3, 1);
+    const sink = clamp(0.6 + (height - 3) * 0.3, 0.6, 2.4);
+    controls.pitch = clamp((-sink - a.verticalSpeed) * 0.9, -0.3, 1);
   }
 }
 
