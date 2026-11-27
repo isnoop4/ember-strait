@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ember Strait: air mail over a volcanic archipelago</title>
+<meta name="description" content="A bush-flying game: fly a single-engine mail plane through ring circuits, mail drops, a volcano slalom and a low-fuel emergency, and land it well.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="loading">
+<canvas id="view"></canvas>
+<canvas id="hud"></canvas>
+<div id="touch" aria-hidden="true">
+  <div class="stick" data-stick><i></i></div>
+  <div class="touch-buttons">
+    <button data-hold="throttleUp">THR +</button>
+    <button data-hold="throttleDown">THR −</button>
+    <button data-action="flaps">FLAPS</button>
+    <button data-hold="brakes">BRAKE</button>
+    <button data-action="drop">DROP</button>
+    <button data-action="camera">VIEW</button>
+    <button data-action="pause">II</button>
+  </div>
+</div>
+<div id="screen" class="screen" hidden></div>
+<div id="loading">Charting the strait…</div>
+<noscript>Ember Strait needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

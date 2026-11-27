@@ -1,0 +1,6 @@
+[
+  { "name": "1-ring-run.jpg", "query": "?mission=circuit&pilot=auto", "moment": "chase view, ring 5 of 6 ahead of Mount Ember" },
+  { "name": "2-short-final.jpg", "query": "?mission=circuit&pilot=auto&view=cockpit", "moment": "cockpit view on short final to Cinder Field" },
+  { "name": "3-mission-board.jpg", "query": "", "moment": "the hangar's mission board" },
+  { "name": "4-landing-debrief.jpg", "query": "?mission=circuit&pilot=auto", "moment": "debrief after the landing" }
+]
